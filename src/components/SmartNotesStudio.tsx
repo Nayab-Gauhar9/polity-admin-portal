@@ -238,7 +238,7 @@ export default function SmartNotesStudio() {
       return res.data;
     },
     onSuccess: () => {
-      setStatusMessage({ text: 'Persisted to R2 & invalidated Redis caches (v5 + latest)!', type: 'success' });
+      setStatusMessage({ text: 'Saved to R2 & invalidated note/feed caches! Use Cache Manager when ready to repopulate.', type: 'success' });
       queryClient.invalidateQueries({ queryKey: ['r2SmartNotesQueue'] });
       setTimeout(() => setStatusMessage(null), 5000);
     },
@@ -393,7 +393,7 @@ export default function SmartNotesStudio() {
               className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 px-4 py-2 rounded-lg text-xs font-bold transition shadow-lg shadow-amber-500/20 disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
-              {saveMutation.isPending ? 'Syncing to R2...' : 'Save & Invalidate Cache'}
+              {saveMutation.isPending ? 'Syncing to R2...' : 'Save to R2'}
             </button>
           </div>
         )}
@@ -874,7 +874,7 @@ export default function SmartNotesStudio() {
                   className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 rounded-xl text-xs font-bold text-slate-950 transition shadow-lg shadow-amber-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   <Save className="h-4 w-4" />
-                  {saveMutation.isPending ? 'Syncing Changes to Cloudflare R2...' : 'Commit Changes to R2 & Flush Cache'}
+                  {saveMutation.isPending ? 'Syncing Changes to Cloudflare R2...' : 'Commit Changes to R2'}
                 </button>
               </div>
             </div>

@@ -3,7 +3,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { coreApiClient } from '@/lib/api';
-import { Database, CheckCircle2, AlertTriangle, Layers, BookOpen, FileText } from 'lucide-react';
+import { Database, CheckCircle2, AlertTriangle, Layers, BookOpen, FileText, RefreshCw } from 'lucide-react';
 
 export function CacheManager() {
   const [loading, setLoading] = useState(false);
@@ -26,6 +26,24 @@ export function CacheManager() {
     }
   };
 
+  const warmFeedCache = async () => {
+    setLoading(true);
+    setStatusMessage(null);
+    try {
+      const res = await coreApiClient.post('/api/admin/warm-feed-cache');
+      setIsError(false);
+      setStatusMessage(
+        `CA Feed flushed (${res.data.keys_evicted ?? 0} keys evicted) & background repopulation started.`
+      );
+    } catch (err: any) {
+      setIsError(true);
+      const detail = err.response?.data?.detail || err.message;
+      setStatusMessage(`Feed warm-up failed: ${detail}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Card className="bg-slate-900 border-slate-800 text-slate-100 shadow-sm">
@@ -37,7 +55,7 @@ export function CacheManager() {
                 Upstash Redis & Edge Cache Control
               </CardTitle>
               <CardDescription className="text-slate-400 text-xs mt-1">
-                Flush distributed cache keys across syllabus, PYQ, articles, and living dossier pipelines.
+                Flush distributed cache keys across syllabus, PYQ, articles, current affairs, and living dossier pipelines.
               </CardDescription>
             </div>
             <Badge variant="outline" className="border-emerald-700/60 text-emerald-400 bg-emerald-950/40 text-xs">
@@ -46,7 +64,7 @@ export function CacheManager() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {/* 1. Blueprint & Syllabus */}
             <div className="p-4 rounded-lg border border-slate-800 bg-slate-950/60 space-y-2.5">
               <div className="flex items-center gap-2 text-indigo-400">
@@ -124,6 +142,26 @@ export function CacheManager() {
                 disabled={loading}
               >
                 Flush Dossiers
+              </Button>
+            </div>
+
+            {/* 5. Current Affairs Feed (Flush & Repopulate) */}
+            <div className="p-4 rounded-lg border border-amber-500/30 bg-slate-950/60 space-y-2.5">
+              <div className="flex items-center gap-2 text-amber-400">
+                <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                <h4 className="font-semibold text-sm text-slate-200">Current Affairs Feed</h4>
+              </div>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Flushes CA feed keys and repopulates the 24h cache in the background.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:text-amber-200 mt-2"
+                onClick={warmFeedCache}
+                disabled={loading}
+              >
+                Flush & Repopulate Feed
               </Button>
             </div>
           </div>
